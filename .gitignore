@@ -1,0 +1,28 @@
+# Python / Django
+backend/venv/
+backend/db.sqlite3
+backend/media/
+backend/**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# React
+frontend-web/node_modules/
+frontend-web/dist/
+frontend-web/.vite/
+
+# Local files
+test.txt
+backend/test.txt
+backend/emails_test.csv
+
+# Env / secrets
+.env
+*.env
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
