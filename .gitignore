@@ -26,3 +26,13 @@ backend/emails_test.csv
 .idea/
 .DS_Store
 Thumbs.db
+
+backend/firebase_credentials/
+backend/make_firebase_admin.py
+backend/emails_test.csv
+
+backend/test_firebase.py
+backend/seed_firebase.py
+backend/emails_frontend_test.csv
+backend/csv_browser_test.csv
+instant-messenger/

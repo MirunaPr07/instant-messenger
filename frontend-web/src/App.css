@@ -344,3 +344,24 @@ button.danger:hover {
 .checkbox-item input {
   width: auto;
 }
+
+.code-block {
+  background: #111827;
+  color: #f9fafb;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 14px;
+}
+
+.import-result {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+}
+
+.error-text {
+  color: #dc2626;
+}

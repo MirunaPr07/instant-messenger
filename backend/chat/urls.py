@@ -15,11 +15,11 @@ from .views import (
 urlpatterns = [
     path("conversations/direct/", create_direct_conversation, name="create-direct-conversation"),
     path("conversations/", list_conversations, name="list-conversations"),
-    path("conversations/<int:conversation_id>/messages/", list_messages, name="list-messages"),
-    path("conversations/<int:conversation_id>/messages/send/", send_message, name="send-message"),
+    path("conversations/<str:conversation_id>/messages/", list_messages, name="list-messages"),
+    path("conversations/<str:conversation_id>/messages/send/", send_message, name="send-message"),
 	path("groups/", create_group, name="create-group"),
 	path("groups/list/", list_groups, name="list-groups"),
-	path("groups/<int:group_id>/members/", add_group_member, name="add-group-member"),
-	path("groups/<int:group_id>/leave/", leave_group, name="leave-group"),
-	path("conversations/<int:conversation_id>/files/send/", send_file_message, name="send-file-message"),
+	path("groups/<str:group_id>/members/", add_group_member, name="add-group-member"),
+    path("groups/<str:group_id>/leave/", leave_group, name="leave-group"),
+	path("conversations/<str:conversation_id>/files/send/", send_file_message, name="send-file-message"),
 ]

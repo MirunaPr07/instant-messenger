@@ -21,6 +21,8 @@ function App() {
     name: "",
     members: [],
   });
+  const [csvFile, setCsvFile] = useState(null);
+  const [csvImportResult, setCsvImportResult] = useState(null);
 
   const [profile, setProfile] = useState(null);
   const [profileForm, setProfileForm] = useState({
@@ -531,6 +533,43 @@ function App() {
     setActiveTab("chat");
   }
 
+  async function importCsvEmails(event) {
+    event.preventDefault();
+    setMessage("");
+    setCsvImportResult(null);
+
+    if (!csvFile) {
+      setMessage("Alege un fișier CSV.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", csvFile);
+
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/auth/admin/import-emails/`,
+        formData,
+        {
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      setCsvImportResult(response.data);
+      setMessage("Import CSV finalizat.");
+    } catch (error) {
+      setMessage("Nu am putut importa CSV-ul.");
+      console.error(error.response?.data || error.message);
+
+      if (error.response?.data) {
+        setCsvImportResult(error.response.data);
+      }
+    }
+  }
+
   function handleLogout() {
     localStorage.removeItem("token");
     setToken("");
@@ -666,6 +705,9 @@ function App() {
       {message && <div className="message">{message}</div>}
 
       <nav className="tabs">
+        {profile?.role === "admin" && (
+          <button onClick={() => setActiveTab("admin")}>Admin</button>
+        )}
         <button onClick={() => setActiveTab("dashboard")}>Dashboard</button>
         <button onClick={() => setActiveTab("profile")}>Profil</button>
         <button onClick={() => setActiveTab("search")}>Căutare utilizatori</button>
@@ -1087,6 +1129,74 @@ function App() {
             </button>
             <button onClick={loadStatus}>Reîncarcă status</button>
           </div>
+        </section>
+      )}
+
+      {activeTab === "admin" && profile?.role === "admin" && (
+        <section className="card">
+          <h2>Admin - Import CSV</h2>
+
+          <p>
+            Încarcă un fișier CSV cu e-mailuri instituționale valide. Formatul
+            obligatoriu este:
+          </p>
+
+          <pre className="code-block">
+      {`email,institution_name,email_domain
+      student3@unitest.ro,Universitatea Test,unitest.ro
+      profesor3@unitest.ro,Universitatea Test,unitest.ro`}
+          </pre>
+
+          <form onSubmit={importCsvEmails} className="file-form">
+            <input
+              type="file"
+              accept=".csv"
+              onChange={(event) => setCsvFile(event.target.files[0])}
+            />
+
+            <button type="submit">Importă CSV</button>
+          </form>
+
+          {csvImportResult && (
+            <div className="import-result">
+              <h3>Rezultat import</h3>
+
+              {csvImportResult.message && (
+                <p>
+                  <strong>Mesaj:</strong> {csvImportResult.message}
+                </p>
+              )}
+
+              {csvImportResult.imported_count !== undefined && (
+                <p>
+                  <strong>Importate:</strong> {csvImportResult.imported_count}
+                </p>
+              )}
+
+              {csvImportResult.skipped_count !== undefined && (
+                <p>
+                  <strong>Ignorate:</strong> {csvImportResult.skipped_count}
+                </p>
+              )}
+
+              {csvImportResult.error && (
+                <p className="error-text">
+                  <strong>Eroare:</strong> {csvImportResult.error}
+                </p>
+              )}
+
+              {csvImportResult.errors && csvImportResult.errors.length > 0 && (
+                <div>
+                  <strong>Erori pe rânduri:</strong>
+                  <ul>
+                    {csvImportResult.errors.map((error, index) => (
+                      <li key={index}>{error}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
     </div>
