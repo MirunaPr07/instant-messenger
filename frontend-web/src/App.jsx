@@ -52,6 +52,26 @@ function App() {
   const [friendRequests, setFriendRequests] = useState([]);
   const [friends, setFriends] = useState([]);
 
+  function getConversationTitle(conversation) {
+    if (!conversation) {
+      return "";
+    }
+
+    if (conversation.type === "group") {
+      return conversation.name || "Grup fără nume";
+    }
+
+    const otherParticipant = conversation.participants?.find(
+      (participant) => participant.email !== profile?.email
+    );
+
+    if (otherParticipant) {
+      return otherParticipant.full_name || otherParticipant.username || otherParticipant.email;
+    }
+
+    return "Conversație directă";
+  }
+
   function authHeaders() {
     return {
       Authorization: `Token ${token}`,
@@ -895,11 +915,7 @@ function App() {
                   key={conversation.id}
                   onClick={() => openConversation(conversation)}
                 >
-                  <strong>
-                    {conversation.type === "group"
-                      ? conversation.name
-                      : "Conversație directă"}
-                  </strong>
+                  <strong>{getConversationTitle(conversation)}</strong>
 
                   <span>
                     {conversation.last_message
@@ -916,11 +932,12 @@ function App() {
               <p>Alege o conversație din stânga.</p>
             ) : (
               <>
-                <h2>
-                  {selectedConversation.type === "group"
-                    ? selectedConversation.name
-                    : "Conversație directă"}
-                </h2>
+                <h2>{getConversationTitle(selectedConversation)}</h2>
+                <p className="conversation-subtitle">
+                  {selectedConversation.participants
+                    ?.map((participant) => participant.full_name || participant.username)
+                    .join(", ")}
+                </p>
 
                 <div className="messages">
                   {messages.length === 0 && <p>Nu există mesaje încă.</p>}
